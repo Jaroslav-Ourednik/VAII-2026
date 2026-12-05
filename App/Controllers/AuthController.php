@@ -8,6 +8,7 @@ use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
 use Framework\Http\Responses\ViewResponse;
+use App\Models\User;
 
 /**
  * Class AuthController
@@ -49,7 +50,7 @@ class AuthController extends BaseController
         if ($request->hasValue('submit')) {
             $logged = $this->app->getAuthenticator()->login($request->value('username'), $request->value('password'));
             if ($logged) {
-                return $this->redirect($this->url("admin.index"));
+                return $this->redirect($this->url("home.index"));
             }
         }
 
@@ -68,6 +69,45 @@ class AuthController extends BaseController
     public function logout(Request $request): Response
     {
         $this->app->getAuthenticator()->logout();
-        return $this->html();
+        return $this->redirect($this->url("home.index"));
+    }
+
+    public function register(Request $request): Response
+    {
+        $errors = [];
+        $login = trim((string)$request->value('login'));
+        $email = trim((string)$request->value('email'));
+
+        if ($request->hasValue('submit')) {
+            $password = (string)$request->value('password');
+
+            if (!preg_match('/^[a-zA-Z0-9_]{3,50}$/', $login)) {
+                $errors[] = 'Login musí mať 3 až 50 znakov (písmená bez diakritiky, číslice, podčiarnik).';
+            } elseif (User::getCount('`login` = ?', [$login]) > 0) {
+                $errors[] = 'Používateľ s týmto loginom už existuje.';
+            }
+            if ($email === '') {
+                $errors[] = 'Email je povinný.';
+            }
+            if (mb_strlen($password) < 8) {
+                $errors[] = 'Heslo musí mať aspoň 8 znakov.';
+            } elseif ($password !== $request->value('password2')) {
+                $errors[] = 'Heslá sa nezhodujú.';
+            }
+
+            if (count($errors) === 0) {
+                $user = new User();
+                $user->setLogin($login);
+                $user->setEmail($email);
+                $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
+                $user->setRole('user');
+                $user->save();
+
+                $this->app->getAuthenticator()->login($login, $password);
+                return $this->redirect($this->url('home.index'));
+            }
+        }
+
+        return $this->html(compact('errors', 'login', 'email'));
     }
 }

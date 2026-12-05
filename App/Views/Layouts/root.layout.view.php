@@ -33,8 +33,12 @@
                 <a href="<?= $link->url('group.index') ?>">Skupiny</a>
             </div>
             <div class="nav-right">
-                <a href="#TODO">Prihlásiť sa</a>
-                <a href="#TODO">Registrovať sa</a>
+                <?php if ($user->isLoggedIn()) { ?>
+                    <a href="<?= $link->url('auth.logout') ?>">Odhlásiť (<?= e($user->getName()) ?>)</a>
+                <?php } else { ?>
+                    <a href="<?= $link->url('auth.login') ?>">Prihlásiť sa</a>
+                    <a href="<?= $link->url('auth.register') ?>">Registrovať sa</a>
+                <?php } ?>
             </div>
         </nav>
     </header>

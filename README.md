@@ -88,3 +88,11 @@ Nexus Rally je webová aplikácia na organizovanie herných stretnutí. Na jedno
 - zobrazenie miesta udalosti na mape (externé API)
 - upozornenia na nové udalosti cez Discord (externé API)
 - hodnotenie udalosti po jej skončení
+
+## Testovacie účty
+| Login | Heslo | Rola |
+|---|---|---|
+| admin | admin123 | administrátor |
+| pouzivatel | user123 | používateľ |
+
+Návštevník vidí zoznamy a detaily. Prihlásený používateľ môže pridať udalosť. Administrátor môže navyše upravovať a mazať udalosti a spravovať hry.
