@@ -76,4 +76,14 @@ class EventController extends BaseController
         $event->save();
         return $this->redirect($this->url('event.index'));
     }
+
+    public function authorize(Request $request, string $action): bool
+    {
+        return match ($action) {
+            'index', 'detail' => true,
+            'create', 'store' => $this->user->isLoggedIn(),
+            'edit', 'update', 'delete' => $this->user->isLoggedIn() && $this->user->getRole() === 'admin',
+            default => false,
+        };
+    }
 }

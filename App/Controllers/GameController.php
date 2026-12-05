@@ -60,4 +60,14 @@ class GameController extends BaseController
         }
         return $this->redirect($this->url('game.index'));
     }
+
+    public function authorize(Request $request, string $action): bool
+    {
+        return match ($action) {
+            'index' => true,
+            'create', 'store', 'edit', 'update', 'delete'
+                => $this->user->isLoggedIn() && $this->user->getRole() === 'admin',
+            default => false,
+        };
+    }
 }

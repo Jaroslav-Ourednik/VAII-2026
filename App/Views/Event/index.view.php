@@ -1,5 +1,7 @@
 <h1>Zoznam udalostí</h1>
-<a href="<?= $link->url('event.create') ?>">Pridať udalosť</a>
+<?php if ($user->isLoggedIn()) { ?>
+    <a href="<?= $link->url('event.create') ?>">Pridať udalosť</a>
+<?php } ?>
 <a href="<?= $link->url('game.index') ?>">Hry</a>
 
 <div id="event-filter">
@@ -44,8 +46,10 @@
                     <?= htmlspecialchars($event->getTitle()) ?> (<?= htmlspecialchars($event->getType()) ?>),
                     <?= $event->getEventDate() ?>, <?= htmlspecialchars($event->getLocation()) ?>,
                     <?= htmlspecialchars($gameName) ?>
-                    <a href="<?= $link->url('event.delete', ['id' => $event->getId()]) ?>">Zmazať</a>
-                    <a href="<?= $link->url('event.edit', ['id' => $event->getId()]) ?>">Upraviť</a>
+                    <?php if ($user->isLoggedIn() && $user->getRole() === 'admin') { ?>
+                        <a href="<?= $link->url('event.delete', ['id' => $event->getId()]) ?>">Zmazať</a>
+                        <a href="<?= $link->url('event.edit', ['id' => $event->getId()]) ?>">Upraviť</a>
+                    <?php } ?>
                 </p>
             </article>
         <?php } ?>
